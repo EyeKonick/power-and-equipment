@@ -1,0 +1,139 @@
+---
+import SectionHeading from './ui/SectionHeading.astro';
+import { testimonials, isPlaceholder } from '../data/testimonials';
+
+type Props = Record<string, never>;
+
+const [lead, ...rest] = testimonials;
+const anyPlaceholder = testimonials.some((t) => isPlaceholder(t.quote));
+---
+
+{
+  lead && (
+    <section class="testimonials" aria-labelledby="testimonials-title">
+      <div class="container">
+        <SectionHeading
+          id="testimonials-title"
+          title="What our clients say"
+          intro="Facility managers, engineers and contractors on working with our team."
+          meta={anyPlaceholder ? 'Placeholder quotes' : `${String(testimonials.length).padStart(2, '0')} references`}
+        />
+
+        <!-- PLACEHOLDER: replace entries in src/data/testimonials.ts with real, approved client quotes -->
+        <div class="testimonials__grid grid-12">
+          <figure class:list={['quote', 'quote--lead', 'reveal', { 'is-placeholder': isPlaceholder(lead.quote) }]}>
+            <span class="quote__mark" aria-hidden="true">“</span>
+            <blockquote>
+              <p>{lead.quote}</p>
+            </blockquote>
+            <figcaption class="quote__by">
+              <span class="quote__name">{lead.name}</span>
+              <span class="quote__role">
+                {lead.role}, {lead.company}
+              </span>
+              <span class="quote__system spec">{lead.system}</span>
+            </figcaption>
+          </figure>
+
+          <div class="testimonials__side">
+            {rest.map((t) => (
+              <figure class:list={['quote', 'reveal', { 'is-placeholder': isPlaceholder(t.quote) }]}>
+                <blockquote>
+                  <p>{t.quote}</p>
+                </blockquote>
+                <figcaption class="quote__by">
+                  <span class="quote__name">{t.name}</span>
+                  <span class="quote__role">
+                    {t.role}, {t.company}
+                  </span>
+                  <span class="quote__system spec">{t.system}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .testimonials {
+    padding-block: var(--section-pad);
+    background: var(--color-surface);
+  }
+
+  .testimonials__grid {
+    align-items: start;
+  }
+
+  .quote {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: var(--rule-hair) solid var(--color-rule-strong);
+  }
+
+  .quote--lead {
+    grid-column: 1 / span 7;
+    border-top-width: 2px;
+  }
+
+  .testimonials__side {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .quote__mark {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-display);
+    font-weight: var(--weight-black);
+    font-size: var(--text-display);
+    line-height: 0.6;
+    height: 0.4em;
+    margin-bottom: calc(-1 * var(--space-4));
+    color: var(--color-action);
+  }
+
+  .quote blockquote p {
+    font-size: var(--text-md);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .quote--lead blockquote p {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-heading);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-2xl);
+    line-height: 1.12;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .quote__by {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .quote__name {
+    font-weight: var(--weight-semibold);
+  }
+
+  .quote__role {
+    color: var(--color-ink-muted);
+  }
+
+  .quote__system {
+    margin-top: var(--space-2);
+    color: var(--color-action);
+  }
+
+  /* Unfilled placeholders read as obviously unfinished. */
+  .quote.is-placeholder blockquote p,
+  .quote.is-placeholder .quote__name {
+    color: var(--color-ink-muted);
+    font-style: italic;
+  }
+</style>

@@ -1,0 +1,204 @@
+---
+import { Picture } from 'astro:assets';
+import Button from './ui/Button.astro';
+import { site } from '../data/site';
+// PLACEHOLDER texture photo (credit in src/assets/images/CREDITS.md).
+import textureImage from '../assets/images/texture-valve-handwheels.jpg';
+
+type Props = Record<string, never>;
+
+interface ContactRow {
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+}
+
+const rows: ContactRow[] = [
+  { label: 'Phone', value: site.phone.display, href: site.phone.href },
+  { label: 'WhatsApp', value: site.whatsapp.display, href: site.whatsapp.href, external: true },
+  { label: 'Email', value: site.email.address, href: site.email.href },
+  { label: 'Website', value: site.websiteLabel, href: site.url },
+  { label: 'Office', value: site.address },
+  { label: 'Hours', value: site.hours },
+];
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="contact__media" aria-hidden="true">
+    <!-- PLACEHOLDER: replace with client project photo -->
+    <Picture
+      src={textureImage}
+      formats={['avif', 'webp']}
+      widths={[1280, 1920]}
+      sizes="100vw"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <div class="container grid-12 contact__inner">
+    <div class="contact__pitch">
+      <h2 id="contact-title" class="contact__title reveal-mask"><span>Tell us what the system has to do.</span></h2>
+      <p class="contact__lede">
+        Send the drawings, the equipment list or simply the problem. We will review it and come back to you with a
+        quote.
+      </p>
+      <div class="contact__actions">
+        <Button href={site.quote.href} variant="primary" size="lg" icon="arrow-right">{site.quote.label}</Button>
+        <Button href={site.phone.href} variant="outline-dark" icon="phone">Call now</Button>
+        <Button href={site.whatsapp.href} variant="outline-dark" icon="whatsapp" external>WhatsApp us</Button>
+      </div>
+    </div>
+
+    <dl class="contact__sheet">
+      {
+        rows.map((row) => (
+          <div class="contact__row">
+            <dt class="spec">{row.label}</dt>
+            <dd class:list={{ 'is-placeholder': row.value.startsWith('[') }}>
+              {row.href ? (
+                <a
+                  href={row.href}
+                  target={row.external ? '_blank' : undefined}
+                  rel={row.external ? 'noopener' : undefined}
+                >
+                  {row.value}
+                </a>
+              ) : (
+                row.value
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--color-navy-900);
+    color: var(--color-on-dark);
+    padding-block: var(--section-pad);
+    border-top: var(--rule-bar) solid var(--color-action);
+  }
+
+  /* Valve-wheel texture under a deep navy scrim: depth without competing with the type. */
+  .contact__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .contact__media :global(picture),
+  .contact__media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .contact__media :global(img) {
+    object-fit: cover;
+    filter: saturate(0.6);
+  }
+
+  .contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--scrim-contact);
+  }
+
+  .contact__inner {
+    align-items: end;
+    row-gap: var(--space-8);
+  }
+
+  .contact__pitch {
+    grid-column: 1 / span 7;
+  }
+
+  .contact__title {
+    font-size: var(--text-display);
+    font-stretch: var(--stretch-display);
+    font-weight: var(--weight-black);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+    max-width: 12ch;
+  }
+
+  .contact__lede {
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--color-on-dark-muted);
+    max-width: 46ch;
+  }
+
+  .contact__actions {
+    margin-top: var(--space-7);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .contact__sheet {
+    grid-column: 8 / span 5;
+    border-top: 2px solid var(--color-on-dark);
+  }
+
+  .contact__row {
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      padding-left var(--dur-med) var(--ease-out);
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .contact__row:hover {
+    padding-left: var(--space-3);
+    background: var(--color-on-dark-fill);
+  }
+
+  .contact__row dt {
+    color: var(--color-on-dark-muted);
+  }
+
+  .contact__row dd {
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+  }
+
+  .contact__row a {
+    white-space: nowrap;
+  }
+
+  .contact__row dd.is-placeholder {
+    font-weight: var(--weight-regular);
+    font-style: italic;
+    color: var(--color-on-dark-muted);
+  }
+
+  .contact__row a {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-med) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .contact__row a:hover {
+    color: var(--color-orange-300);
+    background-size: 100% 1px;
+  }
+</style>

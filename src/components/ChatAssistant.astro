@@ -1,0 +1,488 @@
+---
+/**
+ * Quick-answer assistant: a rule-based helper that matches a visitor's question to answers built from
+ * the site's own data (src/data/faq.ts). No AI service, no network calls; it can only say what the page says.
+ */
+import { faqs, fallback, greeting } from '../data/faq';
+
+interface Props {
+  /** Named slot this renders into inside BaseLayout. */
+  slot?: 'footer';
+}
+
+const payload = JSON.stringify({ faqs, fallback, greeting }).replace(/</g, '\\u003c');
+const suggested = faqs.filter((f) => f.suggested);
+---
+
+<div class="assistant" data-assistant>
+  <button
+    class="assistant__launcher"
+    type="button"
+    aria-expanded="false"
+    aria-controls="assistant-panel"
+    data-assistant-open
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+      <path d="M4 5h16v11H9l-5 4z"></path>
+      <path d="M8 9.5h8M8 12.5h5"></path>
+    </svg>
+    <span>Questions?</span>
+  </button>
+
+  <section
+    id="assistant-panel"
+    class="assistant__panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="assistant-title"
+    hidden
+  >
+    <header class="assistant__head">
+      <div>
+        <h2 id="assistant-title" class="assistant__title">Quick answers</h2>
+        <p class="spec assistant__sub">Automated · common questions</p>
+      </div>
+      <button class="assistant__close" type="button" aria-label="Close quick answers" data-assistant-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="assistant__log" role="log" aria-live="polite" aria-relevant="additions" data-assistant-log></div>
+
+    <div class="assistant__suggestions" data-assistant-suggestions>
+      {
+        suggested.map((f) => (
+          <button type="button" class="assistant__chip" data-faq={f.id}>
+            {f.question}
+          </button>
+        ))
+      }
+    </div>
+
+    <form class="assistant__form" data-assistant-form>
+      <label class="visually-hidden" for="assistant-input">Type your question</label>
+      <input
+        id="assistant-input"
+        class="assistant__input"
+        type="text"
+        maxlength="200"
+        autocomplete="off"
+        placeholder="Type a question…"
+        data-assistant-input
+      />
+      <button class="assistant__send" type="submit" aria-label="Send question">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 12h15M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+  </section>
+
+  <script type="application/json" data-assistant-data set:html={payload} />
+</div>
+
+<script>
+  interface Link {
+    label: string;
+    href: string;
+    external?: boolean;
+  }
+  interface Faq {
+    id: string;
+    question: string;
+    keywords: string[];
+    answer: string;
+    links?: Link[];
+  }
+  interface Data {
+    faqs: Faq[];
+    fallback: { answer: string; links: Link[] };
+    greeting: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-assistant]');
+  const dataEl = root?.querySelector('[data-assistant-data]');
+
+  if (root && dataEl?.textContent) {
+    const data = JSON.parse(dataEl.textContent) as Data;
+    const launcher = root.querySelector<HTMLButtonElement>('[data-assistant-open]')!;
+    const panel = root.querySelector<HTMLElement>('#assistant-panel')!;
+    const log = root.querySelector<HTMLElement>('[data-assistant-log]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-assistant-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-assistant-input]')!;
+    const suggestions = root.querySelector<HTMLElement>('[data-assistant-suggestions]')!;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const scrollLog = () => {
+      log.scrollTop = log.scrollHeight;
+    };
+
+    const addMessage = (from: 'bot' | 'user', text: string, links: Link[] = []) => {
+      const msg = document.createElement('div');
+      msg.className = `assistant__msg assistant__msg--${from}`;
+      const p = document.createElement('p');
+      p.textContent = text;
+      msg.append(p);
+      if (links.length) {
+        const list = document.createElement('ul');
+        list.className = 'assistant__links';
+        list.setAttribute('role', 'list');
+        for (const link of links) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = link.href;
+          a.textContent = link.label;
+          if (link.external) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
+          if (link.href.startsWith('#')) a.addEventListener('click', () => close(false));
+          li.append(a);
+          list.append(li);
+        }
+        msg.append(list);
+      }
+      log.append(msg);
+      scrollLog();
+    };
+
+    // Keyword scoring: phrases count double, single words match whole words or word stems.
+    const words = (text: string): string[] => text.toLowerCase().match(/[a-z0-9.+-]+/g) ?? [];
+    const match = (question: string): Faq | null => {
+      const q = question.toLowerCase();
+      const tokens = words(q);
+      let best: Faq | null = null;
+      let bestScore = 0;
+      for (const faq of data.faqs) {
+        let score = 0;
+        for (const kw of faq.keywords) {
+          if (kw.includes(' ')) {
+            if (q.includes(kw)) score += 2;
+          } else if (tokens.some((t) => t === kw || (kw.length >= 4 && t.startsWith(kw)))) {
+            score += 1;
+          }
+        }
+        if (score > bestScore) {
+          best = faq;
+          bestScore = score;
+        }
+      }
+      return best;
+    };
+
+    const reply = (faq: Faq | null) => {
+      const typing = document.createElement('div');
+      typing.className = 'assistant__msg assistant__msg--bot assistant__typing';
+      typing.setAttribute('aria-hidden', 'true');
+      typing.textContent = '…';
+      log.append(typing);
+      scrollLog();
+      window.setTimeout(
+        () => {
+          typing.remove();
+          if (faq) {
+            addMessage('bot', faq.answer, faq.links);
+            suggestions.querySelector(`[data-faq="${faq.id}"]`)?.remove();
+          } else {
+            addMessage('bot', data.fallback.answer, data.fallback.links);
+          }
+        },
+        reduceMotion ? 0 : 420,
+      );
+    };
+
+    const ask = (text: string, faq?: Faq) => {
+      const question = text.trim();
+      if (!question) return;
+      addMessage('user', question);
+      reply(faq ?? match(question));
+    };
+
+    const open = () => {
+      panel.hidden = false;
+      launcher.setAttribute('aria-expanded', 'true');
+      root.classList.add('is-open');
+      if (!log.childElementCount) addMessage('bot', data.greeting);
+      input.focus();
+    };
+
+    function close(returnFocus = true) {
+      panel.hidden = true;
+      launcher.setAttribute('aria-expanded', 'false');
+      root!.classList.remove('is-open');
+      if (returnFocus) launcher.focus();
+    }
+
+    launcher.addEventListener('click', () => (panel.hidden ? open() : close()));
+    root.querySelector('[data-assistant-close]')!.addEventListener('click', () => close());
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) close();
+    });
+
+    suggestions.addEventListener('click', (e) => {
+      const chip = (e.target as Element).closest<HTMLButtonElement>('[data-faq]');
+      if (!chip) return;
+      const faq = data.faqs.find((f) => f.id === chip.dataset.faq);
+      if (faq) ask(faq.question, faq);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ask(input.value);
+      input.value = '';
+    });
+  }
+</script>
+
+<style>
+  .assistant {
+    position: fixed;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .assistant__launcher {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: var(--rule-hair) solid var(--color-action);
+    border-radius: var(--radius-0);
+    background: var(--color-action);
+    color: var(--color-white);
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    box-shadow: var(--shadow-header);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .assistant__launcher:hover {
+    background: var(--color-action-hover);
+  }
+
+  .assistant__launcher svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .assistant.is-open .assistant__launcher {
+    background: var(--color-navy-900);
+    border-color: var(--color-on-dark-rule);
+  }
+
+  .assistant__panel {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    width: 25rem;
+    height: min(36rem, calc(100vh - var(--header-h) - 8rem));
+    background: var(--color-surface);
+    border: var(--rule-hair) solid var(--color-rule-strong);
+    border-top: var(--rule-bar) solid var(--color-action);
+    box-shadow: var(--shadow-header);
+  }
+
+  .assistant__panel[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .assistant__panel:not([hidden]) {
+      animation: assistant-in var(--dur-med) var(--ease-out);
+    }
+  }
+
+  @keyframes assistant-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .assistant__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .assistant__title {
+    font-size: var(--text-lg);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .assistant__sub {
+    margin-top: var(--space-2);
+    color: var(--color-ink-muted);
+  }
+
+  .assistant__close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-0);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .assistant__close:hover {
+    border-color: var(--color-rule-strong);
+  }
+
+  .assistant__close svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .assistant__log {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+
+  .assistant__log :global(.assistant__msg) {
+    max-width: 88%;
+    padding: var(--space-3) var(--space-4);
+    line-height: 1.5;
+  }
+
+  .assistant__log :global(.assistant__msg--bot) {
+    align-self: flex-start;
+    background: var(--color-steel-100);
+    border-left: var(--rule-hair) solid var(--color-rule-strong);
+  }
+
+  .assistant__log :global(.assistant__msg--user) {
+    align-self: flex-end;
+    background: var(--color-navy-900);
+    color: var(--color-white);
+  }
+
+  .assistant__log :global(.assistant__typing) {
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.2em;
+    color: var(--color-ink-muted);
+  }
+
+  .assistant__log :global(.assistant__links) {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .assistant__log :global(.assistant__links a) {
+    color: var(--color-action);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .assistant__log :global(.assistant__links a::after) {
+    content: ' →';
+  }
+
+  .assistant__log :global(.assistant__links a:hover) {
+    color: var(--color-action-hover);
+    text-decoration: underline;
+  }
+
+  .assistant__suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0 var(--space-5) var(--space-4);
+  }
+
+  .assistant__suggestions:empty {
+    display: none;
+  }
+
+  .assistant__chip {
+    padding: var(--space-2) var(--space-3);
+    border: var(--rule-hair) solid var(--color-rule-strong);
+    border-radius: var(--radius-0);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .assistant__chip:hover {
+    background: var(--color-navy-900);
+    color: var(--color-white);
+  }
+
+  .assistant__form {
+    display: flex;
+    border-top: var(--rule-hair) solid var(--color-rule-strong);
+  }
+
+  .assistant__input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-4) var(--space-5);
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    caret-color: var(--color-action);
+  }
+
+  .assistant__input::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  .assistant__input:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .assistant__send {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    border: 0;
+    border-radius: var(--radius-0);
+    background: var(--color-action);
+    color: var(--color-white);
+    cursor: pointer;
+  }
+
+  .assistant__send:hover {
+    background: var(--color-action-hover);
+  }
+
+  .assistant__send svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+</style>

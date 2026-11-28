@@ -1,0 +1,173 @@
+/*
+  Design tokens: Power & Equip
+  "Engineered trust": a technical data sheet brought to life.
+  Every color, size and spacing value used by components comes from here.
+*/
+:root {
+  /* ---- Color: navy ink & structure ---- */
+  --color-navy-950: #0a1729;
+  --color-navy-900: #10233f;
+  --color-navy-800: #17335a;
+  --color-navy-700: #234872;
+  --color-navy-600: #3a5a84;
+  --color-navy-500: #4c6588; /* muted text on light grounds, 5.4:1 on steel-100 */
+
+  /* ---- Color: steel grounds & rules ---- */
+  --color-white: #ffffff;
+  --color-steel-50: #f6f8fa;
+  --color-steel-100: #edf0f4;
+  --color-steel-200: #dfe4ea;
+  --color-steel-300: #c5ced8;
+  --color-steel-400: #9aa8b8;
+
+  /* ---- Color: signal red (actions, index marks) ---- */
+  --color-red-600: #c41e2d; /* white text 5.9:1 */
+  --color-red-700: #a11522;
+  --color-red-300: #ff8a93; /* red mark on navy, 6.4:1 on navy-900 */
+
+  /* ---- Color: emblem orange (rare highlight) ---- */
+  --color-orange-500: #e8782a;
+  --color-orange-300: #f6a66a;
+
+  /* ---- Color: pillar colors (pillars block only) ---- */
+  --color-pillar-safety: #c41e2d;
+  --color-pillar-quality: #2f7d3b;
+  --color-pillar-satisfaction: #a37b10;
+
+  /* ---- Color: text on dark ---- */
+  --color-on-dark: #eef2f7;
+  --color-on-dark-muted: #aebcce; /* 8.1:1 on navy-900 */
+  --color-on-dark-rule: rgb(238 242 247 / 0.18);
+  --color-on-dark-fill: rgb(238 242 247 / 0.08);
+  --color-navy-glass: rgb(10 23 41 / 0.72);
+  --color-navy-strip: rgb(10 23 41 / 0.88);
+  --color-navy-veil: rgb(10 23 41 / 0.64);
+
+  /* ---- Semantic aliases ---- */
+  --color-ground: var(--color-steel-100);
+  --color-surface: var(--color-white);
+  --color-ink: var(--color-navy-900);
+  --color-ink-muted: var(--color-navy-500);
+  --color-rule: var(--color-steel-300);
+  --color-rule-strong: var(--color-navy-900);
+  --color-action: var(--color-red-600);
+  --color-action-hover: var(--color-red-700);
+  --color-focus: var(--color-orange-500);
+  --color-selection: rgb(232 120 42 / 0.28);
+
+  /* Photo treatment: navy-leaning multiply so mixed photos read as one set */
+  --photo-tint: rgb(16 35 63 / 0.2);
+  --photo-filter: saturate(0.72) contrast(1.06) brightness(1.02);
+  --photo-filter-hover: saturate(1) contrast(1.04) brightness(1.04);
+
+  /* Hero scrim */
+  --scrim-hero: linear-gradient(
+      90deg,
+      rgb(10 23 41 / 0.94) 0%,
+      rgb(10 23 41 / 0.82) 34%,
+      rgb(10 23 41 / 0.35) 62%,
+      rgb(10 23 41 / 0.1) 100%
+    ),
+    linear-gradient(0deg, rgb(10 23 41 / 0.85) 0%, rgb(10 23 41 / 0) 30%);
+
+  /* Photo band and contact band scrims */
+  --scrim-band: linear-gradient(90deg, rgb(10 23 41 / 0.9) 0%, rgb(10 23 41 / 0.6) 45%, rgb(10 23 41 / 0.25) 100%),
+    linear-gradient(0deg, rgb(10 23 41 / 0.85) 0%, rgb(10 23 41 / 0) 55%);
+  --scrim-contact: linear-gradient(90deg, rgb(16 35 63 / 0.97) 0%, rgb(16 35 63 / 0.93) 55%, rgb(16 35 63 / 0.82) 100%);
+
+  /* ---- Typography ---- */
+  --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-body: 'Public Sans Variable', 'Segoe UI', sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  --stretch-display: 72%;
+  --stretch-heading: 80%;
+
+  --text-2xs: 0.6875rem; /* 11px mono micro labels */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.1875rem;
+  --text-lg: clamp(1.25rem, 1.1rem + 0.3vw, 1.4375rem);
+  --text-xl: clamp(1.625rem, 1.3rem + 0.6vw, 2rem);
+  --text-2xl: clamp(2.25rem, 1.6rem + 1.3vw, 3rem);
+  --text-3xl: clamp(3rem, 2rem + 2.2vw, 4.25rem);
+  --text-display: clamp(4.25rem, 2.4rem + 4vw, 6rem);
+
+  --leading-tight: 0.94;
+  --leading-snug: 1.12;
+  --leading-body: 1.6;
+
+  --tracking-display: -0.02em;
+  --tracking-mono: 0.04em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  --measure: 62ch;
+
+  /* ---- Spacing scale ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  --section-pad: clamp(5.5rem, 3rem + 4.5vw, 9rem);
+
+  /* ---- Layout ---- */
+  --container-max: 86rem;
+  --gutter: clamp(1.5rem, 4vw, 4.5rem);
+  --grid-gap: clamp(1rem, 1.6vw, 2rem);
+  --header-h: 5.25rem;
+
+  /* ---- Borders, radii, shadows ---- */
+  --rule-hair: 1px;
+  --rule-bar: 4px;
+  --radius-0: 0;
+  --shadow-header: 0 1px 0 rgb(10 23 41 / 0.08), 0 10px 30px -22px rgb(10 23 41 / 0.5);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-med: 320ms;
+  --dur-slow: 900ms;
+  --dur-reveal: 380ms;
+  --dur-exit: 220ms;
+  --dur-marquee: 60s;
+
+  /* ---- System colour codes ----
+     One colour per supply system, after pipework/service identification colours.
+     base: fills, rules, bands on light grounds. on: text set on the base fill.
+     light: marks and text on navy grounds. Use as codes, never as decoration. */
+  --sys-fp: #c41e2d; /* Fire protection: red */
+  --sys-fp-on: #ffffff;
+  --sys-fp-light: #ff8a93;
+  --sys-ww: #1d6fd1; /* Water / wastewater: blue */
+  --sys-ww-on: #ffffff;
+  --sys-ww-light: #8cbcff;
+  --sys-vc: #e08a1e; /* Valves / steam: amber */
+  --sys-vc-on: #0a1729;
+  --sys-vc-light: #ffc47a;
+  --sys-ba: #0f9d8f; /* Building automation: teal */
+  --sys-ba-on: #0a1729;
+  --sys-ba-light: #63e0d2;
+  --sys-pt: #17b1d4; /* Pool treatment: cyan */
+  --sys-pt-on: #0a1729;
+  --sys-pt-light: #86e6fa;
+  --sys-re: #84bd2f; /* Renewables: solar green */
+  --sys-re-on: #0a1729;
+  --sys-re-light: #c4ec86;
+
+  /* ---- Icon sizes ---- */
+  --icon-sm: 1rem;
+  --icon-md: 1.125rem;
+}

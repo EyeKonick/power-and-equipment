@@ -1,0 +1,162 @@
+---
+import { site } from '../data/site';
+
+type Props = Record<string, never>;
+
+const companyFile = [
+  { label: 'Based in', value: `${site.city}, ${site.country}` },
+  { label: 'Disciplines', value: 'MEPF · Water & wastewater' },
+  { label: 'Service', value: 'Supply · Installation · Maintenance' },
+  { label: 'Years in business', value: site.yearsInBusiness },
+  { label: 'Certifications', value: site.certifications },
+];
+---
+
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="container grid-12 about__top">
+    <div class="about__statement">
+      <h2 id="about-title" class="about__title">Your partner on safety, quality and services</h2>
+      <p class="about__lede">
+        {site.name} is a technical advisory firm and equipment supplier. Our team of expert consultants works
+        across MEPF (mechanical, electrical, plumbing and fire) systems and specialized water and wastewater
+        equipment and facilities.
+      </p>
+      <p class="about__lede about__lede--second">
+        We supply certified equipment, install it on site and maintain it afterwards, bringing safety, quality and
+        service to complex infrastructure projects from the first quote to their upkeep.
+      </p>
+    </div>
+
+    <aside class="about__file" aria-labelledby="about-file-title">
+      <h3 id="about-file-title" class="about__file-title spec">Company file</h3>
+      <dl>
+        {
+          companyFile.map((row) => (
+            <div class="about__file-row">
+              <dt class="spec">{row.label}</dt>
+              <dd class:list={{ 'is-placeholder': row.value.startsWith('[') }}>{row.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </aside>
+  </div>
+
+  <div class="container">
+    <h3 class="visually-hidden">Service promises</h3>
+    <ol class="about__promises grid-12" role="list">
+      {
+        site.servicePromises.map((p) => (
+          <li class="promise reveal">
+            <h4 class="promise__title">{p.title}</h4>
+            <p class="promise__body">{p.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-block: var(--section-pad) var(--space-9);
+    background: var(--color-ground);
+  }
+
+  .about__top {
+    align-items: start;
+    row-gap: var(--space-7);
+  }
+
+  .about__statement {
+    grid-column: 1 / span 7;
+    padding-top: var(--space-6);
+    border-top: 2px solid var(--color-rule-strong);
+  }
+
+  .about__title {
+    font-size: var(--text-3xl);
+    font-stretch: var(--stretch-display);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+    max-width: 14ch;
+  }
+
+  .about__lede {
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+
+  .about__lede--second {
+    margin-top: var(--space-4);
+    color: var(--color-ink-muted);
+  }
+
+  /* Company file: a spec table on a white sheet */
+  .about__file {
+    grid-column: 9 / span 4;
+    background: var(--color-surface);
+    border: var(--rule-hair) solid var(--color-rule-strong);
+    padding: var(--space-5);
+  }
+
+  .about__file-title {
+    color: var(--color-action);
+    padding-bottom: var(--space-3);
+    border-bottom: 2px solid var(--color-rule-strong);
+  }
+
+  .about__file-row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .about__file-row:last-child {
+    border-bottom: 0;
+  }
+
+  .about__file-row dt {
+    color: var(--color-ink-muted);
+  }
+
+  .about__file-row dd {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .about__file-row dd.is-placeholder {
+    color: var(--color-ink-muted);
+    font-weight: var(--weight-regular);
+    font-style: italic;
+  }
+
+  /* Service promises: supply → install → maintain */
+  .about__promises {
+    margin-top: var(--space-9);
+  }
+
+  .promise {
+    grid-column: span 4;
+    padding-top: var(--space-5);
+    border-top: var(--rule-hair) solid var(--color-rule-strong);
+  }
+
+  .promise__title {
+    font-size: var(--text-xl);
+    font-stretch: var(--stretch-heading);
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  .promise__body {
+    margin-top: var(--space-3);
+    color: var(--color-ink-muted);
+    max-width: 40ch;
+  }
+</style>

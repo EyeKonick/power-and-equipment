@@ -1,0 +1,344 @@
+---
+import { Picture } from 'astro:assets';
+import SectionHeading from './ui/SectionHeading.astro';
+import Button from './ui/Button.astro';
+import HoverReveal from './ui/HoverReveal.astro';
+import { solutions } from '../data/solutions';
+
+type Props = Record<string, never>;
+
+const total = String(solutions.length).padStart(2, '0');
+const indexOf = (i: number): string => `${String(i + 1).padStart(2, '0')}/${total}`;
+---
+
+<section id="solutions" class="solutions" aria-labelledby="solutions-title">
+  <div class="container">
+    <SectionHeading
+      id="solutions-title"
+      title="What we supply, install and maintain"
+      intro="Each area is handled end to end: specification, certified supply, installation on site and the maintenance that keeps it running."
+      meta={`${total} areas`}
+    />
+
+    <ol class="solutions__list grid-12" role="list">
+      {
+        solutions.map((item, i) => (
+          <li class:list={['sol', `sol--${item.weight}`, `sol--${item.id}`]} data-sys={item.id}>
+            {item.weight !== 'minor' && <div class="sol__rule reveal-rule" aria-hidden="true" />}
+            <figure class="sol__photo photo reveal-wipe">
+              <!-- PLACEHOLDER: replace with client project photo -->
+              <HoverReveal
+                href={item.quoteHref}
+                label="Request a quote"
+                duplicate
+                size={item.weight === 'feature' ? 'md' : 'sm'}
+              >
+              <Picture
+                src={item.image}
+                formats={['avif', 'webp']}
+                widths={item.weight === 'feature' ? [640, 960, 1280] : [480, 720]}
+                sizes={
+                  item.weight === 'feature'
+                    ? '(min-width: 1280px) 52vw, 90vw'
+                    : item.weight === 'minor'
+                      ? '12rem'
+                      : '(min-width: 1280px) 24vw, 40vw'
+                }
+                alt={item.imageAlt}
+                loading="lazy"
+                decoding="async"
+              />
+              </HoverReveal>
+            </figure>
+
+            <div class="sol__index">
+              <span class="spec sol__num">{indexOf(i)}</span>
+              <span class="spec sol__code sys-chip">{item.code}</span>
+            </div>
+
+            <h3 class="sol__title">{item.title}</h3>
+
+            <div class="sol__body">
+              <p class="sol__benefit">{item.benefit}</p>
+              <ul class="sol__scope" role="list" aria-label={`${item.title} scope`}>
+                {item.scope.map((s) => (
+                  <li class="spec">{s}</li>
+                ))}
+              </ul>
+              <Button href={item.quoteHref} variant="text" icon="arrow-right" ariaLabel={`Request a quote for ${item.title}`}>
+                Request a quote
+              </Button>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="solutions__more">
+      <span>Valves, pumps, detectors, filters and more: every line from our product sheets.</span>
+      <Button href="#schedule" variant="outline" icon="arrow-down">See the full product schedule</Button>
+    </p>
+  </div>
+</section>
+
+<style>
+  .solutions {
+    padding-block: var(--section-pad);
+    background: var(--color-ground);
+  }
+
+  .solutions__list {
+    row-gap: 0;
+  }
+
+  .solutions__more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-top: var(--space-7);
+    color: var(--color-ink-muted);
+  }
+
+  .sol {
+    position: relative;
+  }
+
+  .sol__rule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--rule-hair);
+    background: var(--color-rule-strong);
+  }
+
+  .sol__num {
+    color: var(--color-action);
+  }
+
+  .sol__code {
+    align-self: flex-start;
+  }
+
+  .sol__index {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  /* Pipe-marker band: the system colour runs along the photo's foot and grows on hover. */
+  .sol__photo::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: var(--rule-bar);
+    background: var(--sys);
+    transform-origin: left center;
+    transition: height var(--dur-med) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .sol:hover .sol__photo::before {
+    height: calc(var(--rule-bar) * 2);
+  }
+
+  .sol__title {
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .sol__title {
+    font-stretch: var(--stretch-heading);
+    text-transform: uppercase;
+  }
+
+  .sol__benefit {
+    color: var(--color-ink);
+    max-width: var(--measure);
+  }
+
+  .sol__scope {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block: var(--space-4) var(--space-3);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .sol__scope li {
+    position: relative;
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    margin-right: var(--space-3);
+    color: var(--color-ink-muted);
+    border-right: var(--rule-hair) solid var(--color-rule);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  /* Scope tags light up in sequence when the row is hovered. */
+  .sol__scope li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: var(--space-3);
+    top: -1px;
+    height: 2px;
+    background: var(--sys);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  .sol:hover .sol__scope li {
+    color: var(--color-ink);
+  }
+
+  .sol:hover .sol__scope li::after {
+    transform: scaleX(1);
+  }
+
+  .sol:hover .sol__scope li:nth-child(2)::after {
+    transition-delay: 60ms;
+  }
+
+  .sol:hover .sol__scope li:nth-child(3)::after {
+    transition-delay: 120ms;
+  }
+
+  .sol:hover .sol__scope li:nth-child(4)::after {
+    transition-delay: 180ms;
+  }
+
+  .sol:hover .sol__scope li:nth-child(5)::after {
+    transition-delay: 240ms;
+  }
+
+  .sol__scope li:last-child {
+    border-right: 0;
+  }
+
+  .sol:hover .photo img {
+    filter: var(--photo-filter-hover);
+    transform: scale(1.025);
+  }
+
+  .sol:hover .photo::after {
+    opacity: 0.5;
+  }
+
+  /* ---- Feature pair: the two largest areas ---- */
+  .sol--feature {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-9);
+  }
+
+  .sol--feature:nth-child(1) {
+    grid-column: 1 / span 7;
+  }
+
+  .sol--feature:nth-child(2) {
+    grid-column: 8 / span 5;
+  }
+
+  .sol--feature .sol__photo {
+    order: -1;
+    height: clamp(22rem, 30vw, 32rem);
+    margin-bottom: var(--space-3);
+  }
+
+  /* Index sits on the sheet rule above the photo, like a title-block entry. */
+  .sol--feature .sol__index {
+    order: -2;
+    margin-bottom: var(--space-1);
+  }
+
+  .sol--feature .sol__title {
+    font-size: var(--text-2xl);
+    line-height: 1;
+    max-width: 16ch;
+  }
+
+  .sol--feature .sol__benefit {
+    font-size: var(--text-md);
+  }
+
+  /* ---- Standard rows: spec-table rows across the grid ---- */
+  .sol--standard,
+  .sol--minor {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+    padding-block: var(--space-6);
+  }
+
+  .sol--standard .sol__index,
+  .sol--minor .sol__index {
+    grid-column: 1 / span 1;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+
+  .sol--standard .sol__title,
+  .sol--minor .sol__title {
+    grid-column: 2 / span 4;
+    grid-row: 1;
+    font-size: var(--text-xl);
+    line-height: 1.02;
+    max-width: 15ch;
+  }
+
+  .sol--standard .sol__body,
+  .sol--minor .sol__body {
+    grid-column: 6 / span 4;
+    grid-row: 1;
+  }
+
+  .sol--standard .sol__photo {
+    grid-column: 10 / span 3;
+    grid-row: 1;
+    aspect-ratio: 3 / 2;
+  }
+
+  /* ---- Minor line item ---- */
+  .sol--minor {
+    margin-top: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: var(--rule-hair) dashed var(--color-steel-400);
+    border-bottom: var(--rule-hair) dashed var(--color-steel-400);
+  }
+
+  .sol--minor .sol__title {
+    font-size: var(--text-lg);
+  }
+
+  .sol--minor .sol__benefit {
+    font-size: var(--text-sm);
+  }
+
+  .sol--minor .sol__scope {
+    display: none;
+  }
+
+  .sol--minor .sol__photo {
+    grid-column: 11 / span 2;
+    grid-row: 1;
+    justify-self: end;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .sol--minor .sol__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+</style>

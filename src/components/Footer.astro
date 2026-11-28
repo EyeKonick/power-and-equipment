@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import Button from './ui/Button.astro';
+import { site } from '../data/site';
+// Logo: cropped unaltered from the client brochure. Replace with the original logo file when supplied.
+import logo from '../assets/logo/logo-wordmark.png';
+
+interface Props {
+  /** Named slot this renders into inside BaseLayout. */
+  slot?: 'footer';
+}
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container grid-12 site-footer__main">
+    <div class="site-footer__brand">
+      <a class="site-footer__logo-panel" href="#top" aria-label={`${site.name}, back to top`}>
+        <Image src={logo} alt={site.name} width={250} height={97} format="png" class="site-footer__logo" />
+      </a>
+      <p class="site-footer__promise">{site.brandPromise}</p>
+      <div class="site-footer__cta">
+        <Button href={site.quote.href} variant="primary" icon="arrow-right">{site.quote.label}</Button>
+      </div>
+    </div>
+
+    <nav class="site-footer__col site-footer__nav" aria-labelledby="footer-nav-title">
+      <h2 id="footer-nav-title" class="spec site-footer__label">Sections</h2>
+      <ul role="list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-footer__col site-footer__contact">
+      <h2 class="spec site-footer__label">Contact</h2>
+      <ul role="list">
+        <li><a href={site.phone.href}>{site.phone.display}</a></li>
+        <li><a href={site.whatsapp.href} target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href={site.email.href}>{site.email.address}</a></li>
+        <li><a href={site.url}>{site.websiteLabel}</a></li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col site-footer__office">
+      <h2 class="spec site-footer__label">Office</h2>
+      <address class="site-footer__address">
+        <span class="is-placeholder">{site.address}</span>
+        <span class="is-placeholder">{site.hours}</span>
+      </address>
+      <ul role="list" class="site-footer__socials" aria-label="Social media">
+        {
+          site.socials.map((s) => (
+            <li>{s.url ? <a href={s.url}>{s.name}</a> : <span class="is-placeholder">{s.placeholder}</span>}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__base">
+    <div class="container site-footer__base-inner">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <p class="spec">{site.brandLine}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-navy-950);
+    color: var(--color-on-dark);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__main {
+    padding-block: var(--space-9) var(--space-8);
+    row-gap: var(--space-7);
+    align-items: start;
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / span 4;
+  }
+
+  /* The wordmark has a white ground, so it sits on its own white panel. */
+  .site-footer__logo-panel {
+    display: inline-block;
+    background: var(--color-white);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-0);
+  }
+
+  .site-footer__logo {
+    height: 4.5rem;
+    width: auto;
+  }
+
+  .site-footer__promise {
+    margin-top: var(--space-5);
+    color: var(--color-on-dark-muted);
+    max-width: 38ch;
+  }
+
+  .site-footer__nav {
+    grid-column: 6 / span 2;
+  }
+
+  .site-footer__contact {
+    grid-column: 8 / span 3;
+  }
+
+  .site-footer__office {
+    grid-column: 11 / span 2;
+  }
+
+  .site-footer__label {
+    font-family: var(--font-mono);
+    font-stretch: 100%;
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-on-dark-muted);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .site-footer ul {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .site-footer__col a {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition:
+      background-size var(--dur-med) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .site-footer__col a:hover {
+    color: var(--color-orange-300);
+    background-size: 100% 1px;
+  }
+
+  .site-footer__address {
+    display: grid;
+    gap: var(--space-2);
+    font-style: normal;
+  }
+
+  .site-footer__socials {
+    margin-top: var(--space-4);
+  }
+
+  .is-placeholder {
+    color: var(--color-on-dark-muted);
+    font-style: italic;
+  }
+
+  .site-footer__cta {
+    margin-top: var(--space-6);
+  }
+
+  .site-footer__base {
+    border-top: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .site-footer__base-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3.75rem;
+    color: var(--color-on-dark-muted);
+    font-size: var(--text-xs);
+  }
+</style>

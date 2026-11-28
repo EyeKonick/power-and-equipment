@@ -1,0 +1,158 @@
+---
+import { Picture } from 'astro:assets';
+import SectionHeading from './ui/SectionHeading.astro';
+import HoverReveal from './ui/HoverReveal.astro';
+import { industries } from '../data/industries';
+
+type Props = Record<string, never>;
+
+const sectorCount = industries.reduce((n, ind) => n + ind.subSectors.length, 0);
+---
+
+<section id="industries" class="industries" aria-labelledby="industries-title">
+  <div class="container">
+    <SectionHeading
+      id="industries-title"
+      tone="dark"
+      title="Where our systems work"
+      intro="Fire protection, water treatment and process control for the buildings, plants and energy sites that cannot afford downtime."
+      meta={`${String(industries.length).padStart(2, '0')} sectors · ${sectorCount} sub-sectors`}
+    />
+
+    <ul class="industries__grid grid-12" role="list">
+      {
+        industries.map((ind, i) => (
+          <li class="ind reveal">
+            <article aria-labelledby={`ind-${ind.id}`}>
+              <figure class="ind__photo photo reveal-wipe">
+                <!-- PLACEHOLDER: replace with client project photo -->
+                <HoverReveal
+                  href={ind.quoteHref}
+                  label="Request a quote"
+                  ariaLabel={`Request a quote for ${ind.title}`}
+                >
+                  <Picture
+                    src={ind.image}
+                    formats={['avif', 'webp']}
+                    widths={[400, 640, 900]}
+                    sizes="(min-width: 1280px) 22vw, 45vw"
+                    alt={ind.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </HoverReveal>
+                <span class="ind__tag spec" aria-hidden="true">
+                  IND-{String(i + 1).padStart(2, '0')}
+                </span>
+              </figure>
+              <h3 id={`ind-${ind.id}`} class="ind__title">
+                {ind.title}
+              </h3>
+              <p class="ind__note">{ind.note}</p>
+              <ul class="ind__sectors" role="list" aria-label={`${ind.title} sub-sectors`}>
+                {ind.subSectors.map((sub, j) => (
+                  <li>
+                    <span class="spec ind__sub-code" aria-hidden="true">
+                      {String(i + 1)}.{String(j + 1)}
+                    </span>
+                    <span>{sub}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .industries {
+    padding-block: var(--section-pad);
+    background: var(--color-navy-900);
+    color: var(--color-on-dark);
+  }
+
+  .industries__grid {
+    align-items: start;
+  }
+
+  .ind {
+    grid-column: span 3;
+  }
+
+  /* Staggered columns: an editorial offset, not a card row. */
+  .ind:nth-child(even) {
+    margin-top: var(--space-9);
+  }
+
+  .ind__photo {
+    aspect-ratio: 4 / 5;
+    margin-bottom: var(--space-5);
+  }
+
+  .ind__tag {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 3;
+    pointer-events: none;
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .ind:hover .photo img {
+    filter: var(--photo-filter-hover);
+    transform: scale(1.025);
+  }
+
+  .ind__title {
+    font-size: var(--text-xl);
+    font-stretch: var(--stretch-heading);
+    line-height: 1.02;
+    text-transform: uppercase;
+    padding-top: var(--space-3);
+    border-top: 2px solid var(--color-on-dark);
+    transition: border-color var(--dur-med) var(--ease-out);
+  }
+
+  .ind:hover .ind__title {
+    border-color: var(--color-action);
+  }
+
+  .ind__note {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-on-dark-muted);
+    max-width: 34ch;
+  }
+
+  .ind__sectors {
+    margin-top: var(--space-5);
+    border-top: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .ind__sectors li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    align-items: baseline;
+    padding-block: var(--space-2);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      padding-left var(--dur-med) var(--ease-out);
+  }
+
+  .ind__sectors li:hover {
+    padding-left: var(--space-3);
+    background: var(--color-on-dark-fill);
+  }
+
+  .ind__sub-code {
+    color: var(--color-red-300);
+  }
+</style>

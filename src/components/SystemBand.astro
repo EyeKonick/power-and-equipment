@@ -1,0 +1,185 @@
+---
+/**
+ * Full-bleed MEPF photo band with a parallax image and the page's system colour key.
+ * The key explains the colour codes used on Solutions, the product schedule and the hero panel.
+ */
+import { Picture } from 'astro:assets';
+import { solutions } from '../data/solutions';
+// PLACEHOLDER: replace with client project photo (credit in src/assets/images/CREDITS.md).
+import bandImage from '../assets/images/band-mepf-service-pipes.jpg';
+
+type Props = Record<string, never>;
+---
+
+<section class="band" aria-labelledby="band-title">
+  <div class="band__media" aria-hidden="true">
+    <!-- PLACEHOLDER: replace with client project photo -->
+    <Picture
+      src={bandImage}
+      formats={['avif', 'webp']}
+      widths={[1280, 1920, 2400]}
+      sizes="100vw"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <div class="band__inner container grid-12">
+    <div class="band__copy">
+      <h2 id="band-title" class="band__title reveal-mask">
+        <span>Every service in the ceiling.</span>
+        <span>One accountable team.</span>
+      </h2>
+      <p class="band__text">
+        Mechanical, electrical, plumbing and fire run side by side on every project. We supply, install and maintain
+        them together, so nothing falls between trades.
+      </p>
+    </div>
+
+    <div class="band__key">
+      <h3 class="band__key-title spec">System colour code</h3>
+      <ul role="list">
+        {
+          solutions.map((s) => (
+            <li data-sys={s.id}>
+              <span class="sys-chip spec">{s.code}</span>
+              <span>{s.title}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: clamp(34rem, 78vh, 46rem);
+    display: grid;
+    align-items: end;
+    color: var(--color-on-dark);
+    background: var(--color-navy-950);
+  }
+
+  .band__media {
+    position: absolute;
+    inset: -12% 0;
+    z-index: -2;
+  }
+
+  .band__media :global(picture),
+  .band__media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .band__media :global(img) {
+    object-fit: cover;
+    filter: saturate(0.75) contrast(1.05);
+  }
+
+  .band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--scrim-band);
+  }
+
+  .band__inner {
+    align-items: end;
+    padding-block: var(--space-9) var(--space-8);
+  }
+
+  .band__copy {
+    grid-column: 1 / span 7;
+  }
+
+  .band__title {
+    font-size: var(--text-3xl);
+    font-stretch: var(--stretch-display);
+    font-weight: var(--weight-black);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .band__title span + span {
+    color: var(--color-orange-300);
+  }
+
+  .band__text {
+    margin-top: var(--space-5);
+    max-width: 48ch;
+    font-size: var(--text-md);
+    color: var(--color-on-dark-muted);
+  }
+
+  .band__key {
+    grid-column: 9 / span 4;
+    background: var(--color-navy-glass);
+    border: var(--rule-hair) solid var(--color-on-dark-rule);
+    backdrop-filter: blur(6px);
+    padding: var(--space-5);
+  }
+
+  .band__key-title {
+    color: var(--color-on-dark-muted);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .band__key li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    align-items: center;
+    padding-block: var(--space-2);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      padding-left var(--dur-med) var(--ease-out);
+  }
+
+  .band__key li:last-child {
+    border-bottom: 0;
+  }
+
+  .band__key li:hover {
+    padding-left: var(--space-2);
+    background: color-mix(in oklab, var(--sys) 18%, transparent);
+  }
+
+  .band__key .sys-chip {
+    justify-content: center;
+    width: 2.25rem;
+  }
+
+  /* Parallax: the photo drifts slower than the page as the band crosses the viewport. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .band__media {
+        animation-name: band-drift;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range-start: entry 0%;
+        animation-range-end: exit 100%;
+      }
+    }
+  }
+
+  @keyframes band-drift {
+    from {
+      transform: translateY(-8%);
+    }
+    to {
+      transform: translateY(8%);
+    }
+  }
+</style>

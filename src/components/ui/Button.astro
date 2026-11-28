@@ -1,0 +1,212 @@
+---
+/**
+ * Link-styled action. Always renders a real <a>.
+ * variant: primary (red), outline (navy rule), outline-dark (on navy/photo), text (inline arrow link).
+ */
+type Variant = 'primary' | 'outline' | 'outline-dark' | 'text' | 'text-dark';
+type IconName = 'arrow-right' | 'arrow-down' | 'phone' | 'whatsapp' | 'mail';
+
+interface Props {
+  href: string;
+  variant?: Variant;
+  size?: 'md' | 'lg';
+  icon?: IconName;
+  external?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  external = false,
+  ariaLabel,
+  class: className,
+} = Astro.props;
+
+const icons: Record<IconName, string> = {
+  'arrow-right': 'M4 12h15M13 6l6 6-6 6',
+  'arrow-down': 'M12 4v15M6 13l6 6 6-6',
+  phone:
+    'M6.6 3.5h2.8l1.4 4-2 1.3a11 11 0 0 0 6.4 6.4l1.3-2 4 1.4v2.8a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z',
+  whatsapp:
+    'M4 20l1.2-4.1A8.3 8.3 0 1 1 8.4 19L4 20Zm5-11.6c-.3 1.9 2.2 5.3 4.6 5.8.9.2 1.6-.4 1.9-1.2l-1.8-.9-.8.9c-1-.4-1.9-1.3-2.4-2.4l.8-.8-.8-1.8c-.8.1-1.4.7-1.5 1.4Z',
+  mail: 'M3.5 6h17v12h-17zM3.5 6.5l8.5 7 8.5-7',
+};
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  aria-label={ariaLabel}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+>
+  <span class="btn__label"><slot /></span>
+  {
+    icon && (
+      <svg
+        class={`btn__icon btn__icon--${icon}`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="square"
+        stroke-linejoin="miter"
+        aria-hidden="true"
+      >
+        <path d={icons[icon]} />
+      </svg>
+    )
+  }
+</a>
+
+<style>
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-body);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-sm);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-0);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  /* Hover fill sweeps in from the left and out to the right. */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  .btn:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .btn__icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    flex: none;
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  .btn--md {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .btn--lg {
+    padding: var(--space-5) var(--space-6);
+    font-size: var(--text-base);
+  }
+
+  /* Primary: signal red */
+  .btn--primary {
+    background: var(--color-action);
+    color: var(--color-white);
+    border: var(--rule-hair) solid var(--color-action);
+  }
+
+  .btn--primary::before {
+    background: var(--color-action-hover);
+  }
+
+  .btn--primary:hover {
+    border-color: var(--color-action-hover);
+  }
+
+  /* Outline on light */
+  .btn--outline {
+    color: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-rule-strong);
+    background: transparent;
+  }
+
+  .btn--outline::before {
+    background: var(--color-navy-900);
+  }
+
+  .btn--outline:hover {
+    color: var(--color-white);
+  }
+
+  /* Outline on dark */
+  .btn--outline-dark {
+    color: var(--color-on-dark);
+    border: var(--rule-hair) solid var(--color-on-dark-rule);
+    background: transparent;
+  }
+
+  .btn--outline-dark::before {
+    background: var(--color-on-dark);
+  }
+
+  .btn--outline-dark:hover {
+    border-color: var(--color-on-dark);
+    color: var(--color-navy-950);
+  }
+
+  /* Text links with arrow */
+  .btn--text,
+  .btn--text-dark {
+    padding: var(--space-2) 0;
+    gap: var(--space-2);
+  }
+
+  .btn--text::before,
+  .btn--text-dark::before {
+    content: none;
+  }
+
+  .btn--text {
+    color: var(--color-action);
+  }
+
+  .btn--text:hover {
+    color: var(--color-action-hover);
+  }
+
+  .btn--text-dark {
+    color: var(--color-on-dark);
+  }
+
+  .btn--text .btn__label,
+  .btn--text-dark .btn__label {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition: background-size var(--dur-med) var(--ease-out);
+  }
+
+  .btn--text:hover .btn__label,
+  .btn--text-dark:hover .btn__label {
+    background-size: 100% 1px;
+  }
+
+  .btn:hover .btn__icon--arrow-right {
+    transform: translateX(3px);
+  }
+
+  .btn:hover .btn__icon--arrow-down {
+    transform: translateY(3px);
+  }
+</style>

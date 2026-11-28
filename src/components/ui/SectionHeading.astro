@@ -1,0 +1,85 @@
+---
+/**
+ * Sheet header: a heavy rule, the h2 on the left, an optional intro on the right,
+ * and an optional measured fact (e.g. "6 areas") set as spec data on the rule line.
+ */
+interface Props {
+  id: string;
+  title: string;
+  intro?: string;
+  meta?: string;
+  tone?: 'light' | 'dark';
+}
+
+const { id, title, intro, meta, tone = 'light' } = Astro.props;
+---
+
+<header class:list={['sheet-head', `sheet-head--${tone}`]}>
+  <div class="sheet-head__rule reveal-rule" aria-hidden="true"></div>
+  <div class="sheet-head__body grid-12">
+    <h2 id={id} class="sheet-head__title reveal-mask"><span>{title}</span></h2>
+    {intro && <p class="sheet-head__intro">{intro}</p>}
+    {meta && <p class="sheet-head__meta spec">{meta}</p>}
+  </div>
+</header>
+
+<style>
+  .sheet-head {
+    position: relative;
+    margin-bottom: var(--space-8);
+  }
+
+  .sheet-head__rule {
+    height: 2px;
+    background: currentColor;
+    margin-bottom: var(--space-6);
+  }
+
+  .sheet-head--light {
+    color: var(--color-ink);
+  }
+
+  .sheet-head--dark {
+    color: var(--color-on-dark);
+  }
+
+  .sheet-head__body {
+    align-items: start;
+    row-gap: var(--space-4);
+  }
+
+  .sheet-head__title {
+    grid-column: 1 / span 7;
+    font-size: var(--text-3xl);
+    font-stretch: var(--stretch-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .sheet-head__intro {
+    grid-column: 8 / span 5;
+    grid-row: 1;
+    font-size: var(--text-md);
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+    padding-top: var(--space-7);
+  }
+
+  .sheet-head--dark .sheet-head__intro {
+    color: var(--color-on-dark-muted);
+  }
+
+  /* Measured fact, set on the sheet rule like a title-block entry. */
+  .sheet-head__meta {
+    position: absolute;
+    top: calc(2px + var(--space-3));
+    right: 0;
+    white-space: nowrap;
+    color: var(--color-ink-muted);
+  }
+
+  .sheet-head--dark .sheet-head__meta {
+    color: var(--color-on-dark-muted);
+  }
+</style>

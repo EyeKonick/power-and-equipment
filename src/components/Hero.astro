@@ -1,0 +1,353 @@
+---
+import { Picture } from 'astro:assets';
+import Button from './ui/Button.astro';
+import { site } from '../data/site';
+import { solutions } from '../data/solutions';
+// PLACEHOLDER: replace with client project photo (credit in src/assets/images/CREDITS.md).
+import heroImage from '../assets/images/hero-process-plant-night.jpg';
+
+type Props = Record<string, never>;
+
+const scopeRows = solutions.filter((s) => s.weight !== 'minor');
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__media">
+    <!-- PLACEHOLDER: replace with client project photo -->
+    <Picture
+      src={heroImage}
+      formats={['avif', 'webp']}
+      widths={[1280, 1600, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      alt="A process plant lit blue at night, with steel stairways, pipe racks and platforms rising several storeys"
+      class="hero__img"
+    />
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="hero__content container grid-12">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title">
+        <span class="hero__line"><span>Critical</span></span>
+        <span class="hero__line"><span>systems,</span></span>
+        <span class="hero__line"><span>kept safe</span></span>
+        <span class="hero__line"><span>and running.</span></span>
+      </h1>
+      <p class="hero__sub">
+        MEPF, fire protection, water and wastewater, industrial valves and building automation: supplied, installed
+        and maintained.
+      </p>
+      <div class="hero__actions">
+        <Button href={site.quote.href} variant="primary" size="lg" icon="arrow-right">{site.quote.label}</Button>
+        <div class="hero__secondary">
+          <Button href={site.phone.href} variant="outline-dark" icon="phone">Call {site.phone.display}</Button>
+          <Button href={site.whatsapp.href} variant="outline-dark" icon="whatsapp" external>WhatsApp</Button>
+          <Button href="#solutions" variant="text-dark" icon="arrow-down">Explore solutions</Button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero__sheet" aria-labelledby="hero-sheet-title">
+      <h2 id="hero-sheet-title" class="hero__sheet-title spec">Scope of supply</h2>
+      <dl class="hero__sheet-list">
+        {
+          scopeRows.map((row) => (
+            <div class="hero__sheet-row" data-sys={row.id}>
+              <dt class="spec">{row.code}</dt>
+              <dd>{row.title}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="hero__sheet-foot spec">Supply · Install · Maintain</p>
+    </aside>
+  </div>
+
+  <div class="hero__strip">
+    <div class="hero__strip-inner container">
+      <p class="spec">{site.brandLine}</p>
+      <p class="hero__strip-pillars">
+        <span>Safety</span><span aria-hidden="true">·</span><span>Quality</span><span aria-hidden="true">·</span><span
+          >Satisfaction</span
+        >
+      </p>
+      <p class="spec">{site.city}, {site.country}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100svh - var(--header-h));
+    color: var(--color-on-dark);
+    background: var(--color-navy-950);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero__media,
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero__media :global(picture) {
+    height: 100%;
+  }
+
+  .hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 40%;
+    filter: saturate(0.8) contrast(1.05);
+  }
+
+  .hero__scrim {
+    background: var(--scrim-hero);
+  }
+
+  .hero__content {
+    align-items: center;
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .hero__copy {
+    grid-column: 1 / span 7;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.04em;
+  }
+
+  .hero__line > span {
+    display: block;
+  }
+
+  .hero__title {
+    /* Capped by viewport height so the strip stays in the first view on short desktop screens. */
+    font-size: min(var(--text-display), 10vh);
+    font-stretch: var(--stretch-display);
+    font-weight: var(--weight-black);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+    max-width: 14ch;
+  }
+
+  .hero__sub {
+    margin-top: var(--space-5);
+    max-width: 52ch;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--color-on-dark-muted);
+  }
+
+  .hero__actions {
+    margin-top: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .hero__secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  /* Spec block: a data sheet panel on the right */
+  .hero__sheet {
+    grid-column: 9 / span 4;
+    align-self: end;
+    background: var(--color-navy-glass);
+    border: var(--rule-hair) solid var(--color-on-dark-rule);
+    backdrop-filter: blur(6px);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+
+  .hero__sheet-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-stretch: 100%;
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-orange-300);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .hero__sheet-row {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .hero__sheet-row {
+    position: relative;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .hero__sheet-row dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--sys-light);
+  }
+
+  /* Colour-coded system dot, like a service identification marker. */
+  .hero__sheet-row dt::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--sys);
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  .hero__sheet-row:hover {
+    background: color-mix(in oklab, var(--sys) 16%, transparent);
+  }
+
+  .hero__sheet-row:hover dt::before {
+    transform: scale(1.5);
+  }
+
+  .hero__sheet-row dd {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+
+  .hero__sheet-foot {
+    padding-top: var(--space-3);
+    color: var(--color-on-dark-muted);
+  }
+
+  /* Bottom strip */
+  .hero__strip {
+    background: var(--color-navy-strip);
+    border-top: var(--rule-hair) solid var(--color-on-dark-rule);
+  }
+
+  .hero__strip-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 3.5rem;
+    color: var(--color-on-dark-muted);
+  }
+
+  .hero__strip-inner > :last-child {
+    justify-self: end;
+  }
+
+  .hero__strip-pillars {
+    display: flex;
+    gap: var(--space-4);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-heading);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-md);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-on-dark);
+  }
+
+  .hero__strip-pillars [aria-hidden] {
+    color: var(--color-orange-500);
+  }
+
+  /* Load: one gentle orchestrated entrance */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__media :global(img) {
+      animation: hero-settle 1600ms var(--ease-out) both;
+    }
+
+    .hero__line > span {
+      animation: hero-line 1100ms var(--ease-out) both;
+    }
+
+    .hero__line:nth-child(2) > span {
+      animation-delay: 90ms;
+    }
+
+    .hero__line:nth-child(3) > span {
+      animation-delay: 180ms;
+    }
+
+    .hero__line:nth-child(4) > span {
+      animation-delay: 270ms;
+    }
+
+    .hero__copy > :not(.hero__title),
+    .hero__sheet {
+      animation: hero-rise var(--dur-slow) var(--ease-out) both;
+    }
+
+    .hero__sheet-row {
+      animation: hero-rise var(--dur-slow) var(--ease-out) both;
+    }
+
+    .hero__sheet-row:nth-child(1) { animation-delay: 520ms; }
+    .hero__sheet-row:nth-child(2) { animation-delay: 580ms; }
+    .hero__sheet-row:nth-child(3) { animation-delay: 640ms; }
+    .hero__sheet-row:nth-child(4) { animation-delay: 700ms; }
+    .hero__sheet-row:nth-child(5) { animation-delay: 760ms; }
+
+    .hero__sub {
+      animation-delay: 420ms;
+    }
+
+    .hero__actions {
+      animation-delay: 520ms;
+    }
+
+    .hero__sheet {
+      animation-delay: 440ms;
+    }
+  }
+
+  @keyframes hero-line {
+    from {
+      transform: translateY(110%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.04);
+      opacity: 0.6;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
