@@ -485,4 +485,17 @@ const suggested = faqs.filter((f) => f.suggested);
     width: var(--icon-md);
     height: var(--icon-md);
   }
+
+  @media (max-width: 36rem) {
+    .assistant {
+      right: var(--space-4);
+      bottom: var(--space-4);
+      left: var(--space-4);
+    }
+
+    .assistant__panel {
+      width: 100%;
+      height: min(32rem, calc(100svh - var(--header-h) - 6rem));
+    }
+  }
 </style>

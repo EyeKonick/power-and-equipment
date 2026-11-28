@@ -82,4 +82,32 @@ const { id, title, intro, meta, tone = 'light' } = Astro.props;
   .sheet-head--dark .sheet-head__meta {
     color: var(--color-on-dark-muted);
   }
+
+  @media (max-width: 64rem) {
+    .sheet-head {
+      margin-bottom: var(--space-6);
+    }
+
+    .sheet-head__rule {
+      margin-bottom: var(--space-4);
+    }
+
+    .sheet-head__title {
+      grid-column: 1 / -1;
+    }
+
+    .sheet-head__intro {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      padding-top: 0;
+      max-width: 56ch;
+    }
+
+    .sheet-head__meta {
+      position: static;
+      grid-column: 1 / -1;
+      order: -1;
+      white-space: normal;
+    }
+  }
 </style>

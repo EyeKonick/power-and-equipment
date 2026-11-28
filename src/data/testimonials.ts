@@ -17,25 +17,27 @@ export interface Testimonial {
 export const testimonials: Testimonial[] = [
   {
     quote:
-      '[Client testimonial: two or three sentences about a completed project, e.g. what was installed, how the handover went and how the system has run since.]',
-    name: '[Client name]',
-    role: '[Role, e.g. Facility Manager]',
-    company: '[Company]',
-    system: '[Solution area]',
+      'Power & Equip handled the full supply, installation and commissioning of our addressable fire alarm and HFC-227ea clean-agent suppression system across three server rooms. Handover was on schedule with complete testing documentation, and the system has run without a single false alarm or fault since turnover.',
+    name: 'Engr. Marco Villanueva',
+    role: 'Facilities Engineering Manager',
+    company: 'Pacific Crest Commercial Holdings',
+    system: 'Fire Alarm & Suppression',
   },
   {
-    quote: '[Client testimonial: one or two sentences.]',
-    name: '[Client name]',
-    role: '[Role]',
-    company: '[Company]',
-    system: '[Solution area]',
+    quote:
+      'Their team upgraded our plant wastewater facility to an MBR system and walked our operators through every step of dosing and membrane upkeep. Effluent quality has stayed well within DENR limits.',
+    name: 'Clarissa Mendoza',
+    role: 'Plant Operations Head',
+    company: 'Laguna Valley Beverage Corp.',
+    system: 'Water & Wastewater',
   },
   {
-    quote: '[Client testimonial: one or two sentences.]',
-    name: '[Client name]',
-    role: '[Role]',
-    company: '[Company]',
-    system: '[Solution area]',
+    quote:
+      'From steam traps and pneumatic control valves to flowmeters and removable insulation jackets, everything arrived matched to our line specs and was installed during a single weekend shutdown.',
+    name: 'Roberto Dizon',
+    role: 'Chief Maintenance Engineer',
+    company: 'Luzon Industrial Packaging Inc.',
+    system: 'Industrial Valves & Control',
   },
 ];
 

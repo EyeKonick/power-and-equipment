@@ -136,4 +136,19 @@ const anyPlaceholder = testimonials.some((t) => isPlaceholder(t.quote));
     color: var(--color-ink-muted);
     font-style: italic;
   }
+
+  @media (max-width: 64rem) {
+    .testimonials__grid {
+      row-gap: var(--space-7);
+    }
+
+    .quote--lead,
+    .testimonials__side {
+      grid-column: 1 / -1;
+    }
+
+    .testimonials__side {
+      gap: var(--space-6);
+    }
+  }
 </style>

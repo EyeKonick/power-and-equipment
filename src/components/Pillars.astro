@@ -99,4 +99,14 @@ type Props = Record<string, never>;
     color: var(--color-ink-muted);
     max-width: 38ch;
   }
+
+  @media (max-width: 48rem) {
+    .pillar {
+      grid-column: 1 / -1;
+    }
+
+    .pillar__body {
+      max-width: none;
+    }
+  }
 </style>

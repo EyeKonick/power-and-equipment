@@ -341,4 +341,100 @@ const indexOf = (i: number): string => `${String(i + 1).padStart(2, '0')}/${tota
     align-items: flex-start;
     gap: var(--space-1);
   }
+
+  @media (max-width: 64rem) {
+    .sol--feature:nth-child(1),
+    .sol--feature:nth-child(2) {
+      grid-column: span 6;
+      padding-bottom: var(--space-7);
+    }
+
+    .sol--feature .sol__photo {
+      height: clamp(16rem, 28vw, 22rem);
+    }
+
+    .sol--standard .sol__index,
+    .sol--minor .sol__index {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      flex-direction: row;
+      align-items: center;
+      padding-top: 0;
+      margin-bottom: var(--space-3);
+    }
+
+    .sol--standard .sol__title,
+    .sol--minor .sol__title {
+      grid-column: 1 / span 7;
+      grid-row: 2;
+      max-width: none;
+      margin-bottom: var(--space-3);
+    }
+
+    .sol--standard .sol__body,
+    .sol--minor .sol__body {
+      grid-column: 1 / span 7;
+      grid-row: 3;
+    }
+
+    .sol--standard .sol__photo {
+      grid-column: 8 / span 5;
+      grid-row: 2 / span 2;
+    }
+
+    .sol--minor .sol__photo {
+      grid-column: 8 / span 5;
+      grid-row: 2 / span 2;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .sol--feature:nth-child(1),
+    .sol--feature:nth-child(2) {
+      grid-column: 1 / -1;
+      padding-bottom: var(--space-7);
+    }
+
+    .sol--feature .sol__photo {
+      height: auto;
+      aspect-ratio: 3 / 2;
+    }
+
+    .sol--feature .sol__title {
+      max-width: none;
+    }
+
+    .sol--standard,
+    .sol--minor {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-block: var(--space-5);
+    }
+
+    .sol--standard .sol__index,
+    .sol--minor .sol__index {
+      order: -2;
+      margin-bottom: 0;
+    }
+
+    .sol--standard .sol__photo,
+    .sol--minor .sol__photo {
+      order: -1;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+    }
+
+    .sol--standard .sol__title,
+    .sol--minor .sol__title {
+      margin-bottom: 0;
+    }
+
+    .solutions__more {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+    }
+  }
 </style>

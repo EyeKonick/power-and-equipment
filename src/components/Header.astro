@@ -17,7 +17,7 @@ interface Props {
       <Image src={logo} alt={site.name} width={250} height={97} format="png" loading="eager" class="site-header__logo" />
     </a>
 
-    <nav class="site-header__nav" aria-label="Primary">
+    <nav id="site-nav" class="site-header__nav" aria-label="Primary" data-nav>
       <ul role="list">
         {
           site.nav.map((item) => (
@@ -27,6 +27,13 @@ interface Props {
           ))
         }
       </ul>
+      <div class="site-header__mobile-actions">
+        <a class="site-header__phone" href={site.phone.href}>
+          <span class="spec site-header__phone-label">Call</span>
+          <span class="site-header__phone-number">{site.phone.display}</span>
+        </a>
+        <Button href={site.quote.href} variant="primary">{site.quote.label}</Button>
+      </div>
     </nav>
 
     <div class="site-header__actions">
@@ -35,6 +42,21 @@ interface Props {
         <span class="site-header__phone-number">{site.phone.display}</span>
       </a>
       <Button href={site.quote.href} variant="primary">{site.quote.label}</Button>
+      <button
+        type="button"
+        class="site-header__toggle"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Toggle navigation menu"
+        data-nav-toggle
+      >
+        <svg class="site-header__icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"></path>
+        </svg>
+        <svg class="site-header__icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19"></path>
+        </svg>
+      </button>
     </div>
   </div>
   <span class="site-header__progress" aria-hidden="true"></span>
@@ -71,6 +93,29 @@ interface Props {
     { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] },
   );
   targets.forEach((t) => observer.observe(t));
+
+  // Mobile navigation toggle
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  if (toggle && nav) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      setOpen(open);
+    });
+    nav.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
 </script>
 
 <style>
@@ -200,5 +245,122 @@ interface Props {
 
   .site-header__phone:hover .site-header__phone-number {
     color: var(--color-action);
+  }
+
+  .site-header__mobile-actions {
+    display: none;
+  }
+
+  .site-header__toggle {
+    display: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--rule-hair) solid var(--color-rule-strong);
+    border-radius: var(--radius-0);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .site-header__toggle svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .site-header__icon-close {
+    display: none;
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__icon-open {
+    display: none;
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__icon-close {
+    display: block;
+  }
+
+  @media (max-width: 64rem) {
+    .site-header__inner {
+      column-gap: var(--space-5);
+    }
+
+    .site-header__nav ul {
+      gap: var(--space-5);
+    }
+
+    .site-header__actions .site-header__phone {
+      display: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .site-header__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .site-header__logo {
+      height: calc(var(--header-h) - var(--space-5));
+    }
+
+    .site-header__actions {
+      gap: var(--space-3);
+    }
+
+    .site-header__toggle {
+      display: grid;
+    }
+
+    .site-header__nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border-bottom: 2px solid var(--color-rule-strong);
+      box-shadow: var(--shadow-header);
+      padding: var(--space-4) var(--gutter) var(--space-6);
+    }
+
+    .site-header__nav.is-open {
+      display: block;
+    }
+
+    .site-header__nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .site-header__nav li {
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .site-header__nav a {
+      padding-block: var(--space-3);
+      font-size: var(--text-base);
+    }
+
+    .site-header__mobile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+    }
+
+    .site-header__mobile-actions .site-header__phone {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .site-header__actions :global(.btn) {
+      display: none;
+    }
   }
 </style>

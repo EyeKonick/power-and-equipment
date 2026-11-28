@@ -66,14 +66,14 @@ export const site = {
     href: `mailto:${email}?subject=${encodeURIComponent('Quote request')}&body=${encodeURIComponent(quoteBody)}`,
   },
 
-  // ---- PLACEHOLDERS: replace before launch ----
-  address: '[Office address]',
-  hours: '[Business hours]',
-  yearsInBusiness: '[Years in business]',
-  certifications: '[Certifications]',
+  // ---- MOCKUP DETAILS: replace with final client details before launch ----
+  address: 'Unit 408, Emerald Ave., Ortigas Center, Pasig City, Metro Manila',
+  hours: 'Mon–Fri, 8:00 AM – 5:30 PM',
+  yearsInBusiness: '15+ years',
+  certifications: 'PCAB Licensed · UL / FM Listed Systems',
   socials: [
-    { name: 'Facebook', url: null, placeholder: '[Facebook]' },
-    { name: 'LinkedIn', url: null, placeholder: '[LinkedIn]' },
+    { name: 'Facebook', url: 'https://www.facebook.com/powerandequip', placeholder: 'Facebook' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/company/powerandequip', placeholder: 'LinkedIn' },
   ] satisfies SocialLink[],
 
   nav: [

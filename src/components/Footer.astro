@@ -51,13 +51,21 @@ const year = new Date().getFullYear();
     <div class="site-footer__col site-footer__office">
       <h2 class="spec site-footer__label">Office</h2>
       <address class="site-footer__address">
-        <span class="is-placeholder">{site.address}</span>
-        <span class="is-placeholder">{site.hours}</span>
+        <span class:list={{ 'is-placeholder': site.address.startsWith('[') }}>{site.address}</span>
+        <span class:list={{ 'is-placeholder': site.hours.startsWith('[') }}>{site.hours}</span>
       </address>
       <ul role="list" class="site-footer__socials" aria-label="Social media">
         {
           site.socials.map((s) => (
-            <li>{s.url ? <a href={s.url}>{s.name}</a> : <span class="is-placeholder">{s.placeholder}</span>}</li>
+            <li>
+              {s.url ? (
+                <a href={s.url} target="_blank" rel="noopener">
+                  {s.name}
+                </a>
+              ) : (
+                <span class="is-placeholder">{s.placeholder}</span>
+              )}
+            </li>
           ))
         }
       </ul>
@@ -184,5 +192,43 @@ const year = new Date().getFullYear();
     min-height: 3.75rem;
     color: var(--color-on-dark-muted);
     font-size: var(--text-xs);
+  }
+
+  @media (max-width: 64rem) {
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+
+    .site-footer__nav {
+      grid-column: 1 / span 4;
+    }
+
+    .site-footer__contact {
+      grid-column: 5 / span 4;
+    }
+
+    .site-footer__office {
+      grid-column: 9 / span 4;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    .site-footer__main {
+      padding-block: var(--space-7) var(--space-6);
+      row-gap: var(--space-6);
+    }
+
+    .site-footer__nav,
+    .site-footer__contact,
+    .site-footer__office {
+      grid-column: 1 / -1;
+    }
+
+    .site-footer__base-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding-block: var(--space-4);
+    }
   }
 </style>

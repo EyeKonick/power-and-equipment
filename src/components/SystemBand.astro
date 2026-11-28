@@ -182,4 +182,20 @@ type Props = Record<string, never>;
       transform: translateY(8%);
     }
   }
+
+  @media (max-width: 64rem) {
+    .band {
+      min-height: auto;
+    }
+
+    .band__inner {
+      row-gap: var(--space-6);
+      padding-block: var(--space-7);
+    }
+
+    .band__copy,
+    .band__key {
+      grid-column: 1 / -1;
+    }
+  }
 </style>

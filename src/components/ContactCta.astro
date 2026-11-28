@@ -201,4 +201,32 @@ const rows: ContactRow[] = [
     color: var(--color-orange-300);
     background-size: 100% 1px;
   }
+
+  @media (max-width: 64rem) {
+    .contact__pitch,
+    .contact__sheet {
+      grid-column: 1 / -1;
+    }
+
+    .contact__title {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .contact__row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+      padding-block: var(--space-3);
+    }
+
+    .contact__row dd {
+      font-size: var(--text-base);
+      overflow-wrap: anywhere;
+    }
+
+    .contact__row a {
+      white-space: normal;
+    }
+  }
 </style>

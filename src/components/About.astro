@@ -159,4 +159,40 @@ const companyFile = [
     color: var(--color-ink-muted);
     max-width: 40ch;
   }
+
+  @media (max-width: 64rem) {
+    .about__statement {
+      grid-column: 1 / -1;
+    }
+
+    .about__title {
+      max-width: none;
+    }
+
+    .about__file {
+      grid-column: 1 / -1;
+    }
+
+    .about__promises {
+      margin-top: var(--space-7);
+      row-gap: var(--space-6);
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .promise {
+      grid-column: 1 / -1;
+    }
+
+    .promise__body {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .about__file-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
 </style>

@@ -1,6 +1,8 @@
 ---
+import { Picture } from 'astro:assets';
 import SectionHeading from './ui/SectionHeading.astro';
 import Button from './ui/Button.astro';
+import HoverReveal from './ui/HoverReveal.astro';
 import { solutions } from '../data/solutions';
 
 type Props = Record<string, never>;
@@ -38,6 +40,20 @@ const LONG_LIST = 9;
                 {s.title}
               </h3>
               <p class="area__tagline">{s.tagline}</p>
+              <figure class="area__photo photo reveal-wipe">
+                <!-- PLACEHOLDER: replace with client project photo -->
+                <HoverReveal href={s.quoteHref} label="Request a quote" duplicate size="sm">
+                  <Picture
+                    src={s.image}
+                    formats={['avif', 'webp']}
+                    widths={[480, 720]}
+                    sizes="(min-width: 1024px) 24vw, (min-width: 768px) 36vw, 100vw"
+                    alt={s.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </HoverReveal>
+              </figure>
               {s.applications && (
                 <dl class="area__apps">
                   <dt class="spec">Applications</dt>
@@ -144,6 +160,40 @@ const LONG_LIST = 9;
     font-size: var(--text-sm);
     color: var(--color-ink-muted);
     max-width: 32ch;
+  }
+
+  .area__photo {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    margin-block: var(--space-1);
+  }
+
+  /* Pipe-marker band: the system colour runs along the photo's foot and grows on hover. */
+  .area__photo::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: var(--rule-bar);
+    background: var(--sys);
+    transform-origin: left center;
+    transition: height var(--dur-med) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .area:hover .area__photo::before {
+    height: calc(var(--rule-bar) * 2);
+  }
+
+  .area:hover .photo img {
+    filter: var(--photo-filter-hover);
+    transform: scale(1.025);
+  }
+
+  .area:hover .photo::after {
+    opacity: 0.5;
   }
 
   .area__apps {
@@ -266,5 +316,95 @@ const LONG_LIST = 9;
 
   .area:hover .area__title {
     color: color-mix(in oklab, var(--sys) 45%, var(--color-ink));
+  }
+
+  @media (max-width: 64rem) {
+    .area {
+      row-gap: var(--space-5);
+      padding-block: var(--space-6);
+    }
+
+    .area__index {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-3);
+      padding-top: 0;
+    }
+
+    .area__head {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 20rem);
+      align-items: start;
+      gap: var(--space-3) var(--space-6);
+    }
+
+    .area__head > :not(.area__photo) {
+      grid-column: 1;
+    }
+
+    .area__photo {
+      grid-column: 2;
+      grid-row: 1 / span 4;
+      margin-block: 0;
+    }
+
+    .area__tagline,
+    .area__apps {
+      max-width: 42ch;
+    }
+
+    .area__body {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .area__head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .area__photo {
+      margin-block: var(--space-1);
+    }
+
+    .area__tagline,
+    .area__apps {
+      max-width: none;
+    }
+
+    .area__highlights {
+      grid-template-columns: 1fr;
+      margin-bottom: var(--space-5);
+    }
+
+    .area__highlights li {
+      padding: var(--space-3) 0;
+    }
+
+    .area__highlights li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .area__groups {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .group--long {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .group--long .group__items {
+      columns: 1;
+    }
   }
 </style>

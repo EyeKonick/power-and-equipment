@@ -155,4 +155,28 @@ const sectorCount = industries.reduce((n, ind) => n + ind.subSectors.length, 0);
   .ind__sub-code {
     color: var(--color-red-300);
   }
+
+  @media (max-width: 64rem) {
+    .industries__grid {
+      row-gap: var(--space-7);
+    }
+
+    .ind {
+      grid-column: span 6;
+    }
+
+    .ind:nth-child(even) {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ind {
+      grid-column: 1 / -1;
+    }
+
+    .ind__photo {
+      aspect-ratio: 3 / 2;
+    }
+  }
 </style>
